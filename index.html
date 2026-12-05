@@ -44,6 +44,7 @@
   .section-title span{display:block;color:var(--gold);font-size:10px;letter-spacing:.34em;text-transform:uppercase;margin-bottom:10px}
   .section-title h2{font:32px var(--serif);font-weight:400;margin:0;letter-spacing:.08em}
   .prices-wrap{position:relative;isolation:isolate;padding:12px 0 36px}
+  /* Soft ambient light from the original design (no directional flashlight beams). */
   .prices-wrap:before,.prices-wrap:after{content:"";position:absolute;pointer-events:none;z-index:3;mix-blend-mode:screen;filter:blur(13px)}
   .prices-wrap:before{
     width:440px;height:340px;left:-125px;top:-35px;
@@ -69,14 +70,36 @@
   .card-no{font:italic 13px var(--serif);color:#9e8060}
   .card-name{font:26px var(--serif);font-weight:400;margin:30px 0 8px;letter-spacing:.03em}
   .card-desc{color:#9f9588;font-size:11px;line-height:1.6;min-height:36px}
-  .price{font:38px var(--serif);color:#e4bd8b;margin-top:24px}
+  .price-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:17px}
+  .price{font:36px var(--serif);color:#e4bd8b;margin:0}
   .price small{font:10px Arial,sans-serif;color:#9e907e;letter-spacing:.17em;text-transform:uppercase}
+  .price-preview{width:78px;height:88px;flex:none;padding:0;border:1px solid rgba(216,169,107,.35);background:#171411;overflow:hidden;cursor:zoom-in}
+  .price-preview img{display:block;width:100%;height:100%;object-fit:cover;opacity:.88;transition:transform .35s,opacity .35s}
+  .price-preview:hover img{transform:scale(1.06);opacity:1}
   .card-bottom{position:absolute;bottom:0;left:22px;right:22px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.45}
   .note{max-width:650px;margin:12px auto 55px;text-align:center;color:#948879;font:italic 13px/1.8 var(--serif)}
+
+  .lightbox{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(7,6,5,.92);backdrop-filter:blur(8px)}
+  .lightbox.open{display:flex}
+  .lightbox img{max-width:min(900px,92vw);max-height:88vh;object-fit:contain;box-shadow:0 20px 80px #000}
+  .lightbox-close{position:absolute;top:18px;right:22px;border:1px solid var(--line);background:#191613;color:var(--gold);font-size:24px;width:42px;height:42px;cursor:pointer}
+  .extras-wrap{max-width:900px;margin:0 auto 54px;position:relative;z-index:2}
+  .extras-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+  .extra-card{border:1px solid rgba(216,169,107,.18);background:linear-gradient(145deg,rgba(35,29,24,.88),rgba(18,16,14,.9));padding:20px 22px;min-height:112px}
+  .extra-card h3{font:20px var(--serif);font-weight:400;color:#d9b786;margin:0 0 8px}
+  .extra-card p{font-size:12px;line-height:1.65;color:#a89d90;margin:0}
+  .extra-price{display:block;color:#e4bd8b;font:22px var(--serif);margin-top:9px}
+  @media(max-width:700px){.extras-grid{grid-template-columns:1fr}.extra-card{min-height:0}}
   .terms{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:760px;margin:0 auto 62px}
   .term{border:1px solid rgba(216,169,107,.16);background:rgba(26,23,20,.75);padding:20px 22px}
   .term h3{font:18px var(--serif);font-weight:400;color:#d9b786;margin:0 0 9px}
   .term p{font-size:12px;line-height:1.7;color:#a89d90;margin:0}
+  .socials-section{max-width:760px;margin:0 auto 62px;position:relative;z-index:2}
+  .social-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .social-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;min-height:105px;padding:17px 12px;border:1px solid rgba(216,169,107,.2);background:linear-gradient(145deg,rgba(35,29,24,.88),rgba(18,16,14,.9));color:#d9b786;text-decoration:none;font-size:10px;letter-spacing:.16em;text-transform:uppercase;transition:transform .25s,border-color .25s,background .25s}
+  .social-card:hover{transform:translateY(-4px);border-color:rgba(232,186,126,.58);background:rgba(192,142,88,.1)}
+  .social-card svg{width:24px;height:24px;fill:currentColor}
+  .social-card .social-tiktok{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
   .order{text-align:center;border:1px solid var(--line);padding:38px 20px 42px;max-width:760px;margin:auto;position:relative;background:linear-gradient(130deg,rgba(37,30,24,.82),rgba(18,16,14,.9))}
   .order h2{font:32px var(--serif);font-weight:400;margin:0 0 12px}
   .order p{font-size:12px;color:#a99d8d;margin:0 0 23px}
@@ -89,8 +112,9 @@
     .page{padding:18px 16px 48px}.hero{padding:60px 5px 42px}
     .price-grid{grid-template-columns:1fr;gap:11px}
     .price-card{min-height:210px;padding:22px}
-    .card-name{margin:19px 0 7px}.price{margin-top:17px}
+    .card-name{margin:19px 0 7px}.price-row{margin-top:14px}.price{font-size:34px}.price-preview{width:70px;height:78px}
     .terms{grid-template-columns:1fr}
+    .social-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
     footer{flex-direction:column;text-align:center}
     .status{display:none}
   }
@@ -127,22 +151,52 @@
           <div class="card-no">01 / 03</div>
           <h3 class="card-name">Headshot</h3>
           <div class="card-desc" data-i18n="headDesc">Character portrait, focused on the head and expression.</div>
-          <div class="price">$5 <small data-i18n="starting">USD</small></div>
+          <div class="price-row"><div class="price">$5 <small data-i18n="starting">USD</small></div><button type="button" class="price-preview gallery-open" aria-label="Enlarge Headshot preview"><img src="https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&amp;fit=crop&amp;w=360&amp;q=85" alt="Temporary art preview for Headshot" loading="lazy"></button></div>
           <div class="card-bottom"></div>
         </article>
         <article class="price-card">
           <div class="card-no">02 / 03</div>
           <h3 class="card-name">Halfbody</h3>
           <div class="card-desc" data-i18n="halfDesc">A half-body character illustration.</div>
-          <div class="price">$9 <small data-i18n="starting">USD</small></div>
+          <div class="price-row"><div class="price">$9 <small data-i18n="starting">USD</small></div><button type="button" class="price-preview gallery-open" aria-label="Enlarge Halfbody preview"><img src="https://images.unsplash.com/photo-1541961017774-22349e4a1262?auto=format&amp;fit=crop&amp;w=360&amp;q=85" alt="Temporary art preview for Halfbody" loading="lazy"></button></div>
           <div class="card-bottom"></div>
         </article>
         <article class="price-card">
           <div class="card-no">03 / 03</div>
           <h3 class="card-name">Fullbody</h3>
           <div class="card-desc" data-i18n="fullDesc">A full-body character illustration.</div>
-          <div class="price">$12 <small data-i18n="starting">USD</small></div>
+          <div class="price-row"><div class="price">$12 <small data-i18n="starting">USD</small></div><button type="button" class="price-preview gallery-open" aria-label="Enlarge Fullbody preview"><img src="https://images.unsplash.com/photo-1577083552431-6e5fd01aa342?auto=format&amp;fit=crop&amp;w=360&amp;q=85" alt="Temporary art preview for Fullbody" loading="lazy"></button></div>
           <div class="card-bottom"></div>
+        </article>
+      </div>
+    </section>
+
+
+    <section class="extras-wrap" aria-labelledby="extrasTitle">
+      <div class="section-title">
+        <span data-i18n="extrasEyebrow">Optional add-ons</span>
+        <h2 id="extrasTitle" data-i18n="extrasTitle">Additional Services</h2>
+      </div>
+      <div class="extras-grid">
+        <article class="extra-card">
+          <h3 data-i18n="simpleBgTitle">Simple background</h3>
+          <p data-i18n="simpleBgText">A plain or minimal background.</p>
+          <span class="extra-price" data-i18n="simpleBgPrice">Included · $0</span>
+        </article>
+        <article class="extra-card">
+          <h3 data-i18n="detailedBgTitle">Detailed background</h3>
+          <p data-i18n="detailedBgText">A background with extra elements and details.</p>
+          <span class="extra-price">+$3</span>
+        </article>
+        <article class="extra-card">
+          <h3 data-i18n="complexBgTitle">Complex background</h3>
+          <p data-i18n="complexBgText">A highly detailed scene with more intricate elements.</p>
+          <span class="extra-price">+$5</span>
+        </article>
+        <article class="extra-card">
+          <h3 data-i18n="additionalCharTitle">Additional character</h3>
+          <p data-i18n="additionalCharText">For each extra character in the illustration.</p>
+          <span class="extra-price" data-i18n="additionalCharPrice">+100% of the base price</span>
         </article>
       </div>
     </section>
@@ -155,12 +209,14 @@
         <h2 data-i18n="termsTitle">A Few Notes</h2>
       </div>
       <div class="terms">
-        <div class="term"><h3 data-i18n="paymentTitle">Payment</h3><p data-i18n="paymentText">Payment details and the payment schedule will be discussed after your request is reviewed.</p></div>
+        <div class="term"><h3 data-i18n="paymentTitle">Payment</h3><p data-i18n="paymentText">Full payment is due after you approve the sketch. Payment via Lava.top only.</p></div>
         <div class="term"><h3 data-i18n="processTitle">Process</h3><p data-i18n="processText">Please include clear references and describe your idea as specifically as possible in the order form.</p></div>
         <div class="term"><h3 data-i18n="changesTitle">Revisions</h3><p data-i18n="changesText">Revision limits and what can be changed will be confirmed with you before the work begins.</p></div>
         <div class="term"><h3 data-i18n="rightsTitle">Usage</h3><p data-i18n="rightsText">Personal-use commissions only unless commercial use is agreed upon separately.</p></div>
       </div>
     </section>
+
+
 
     <section class="order" id="order">
       <div class="eyebrow" data-i18n="orderEyebrow">Ready to begin?</div>
@@ -168,49 +224,87 @@
       <p data-i18n="orderText">Fill out the commission form and tell me what you have in mind.</p>
       <a class="cta" id="orderLink" href="#order" data-i18n="orderButton">Order a commission</a>
     </section>
+
+    <section class="socials-section" id="socials" aria-labelledby="socialsTitle">
+      <div class="section-title">
+        <span data-i18n="socialsEyebrow">Find me elsewhere</span>
+        <h2 id="socialsTitle" data-i18n="socialsTitle">Socials</h2>
+      </div>
+      <div class="social-grid">
+        <a class="social-card" href="https://x.com/kx1mii?s=11" target="_blank" rel="noopener noreferrer" aria-label="X — kx1mii">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.6 5.6 22H2.4l7.3-8.4L1.8 2h6.5l4.5 6.8L18.9 2Zm-1.1 18h1.7L7.3 3.9H5.5L17.8 20Z"/></svg>
+          <span>X / Twitter</span>
+        </a>
+        <a class="social-card" href="https://www.tumblr.com/kx1mi" target="_blank" rel="noopener noreferrer" aria-label="Tumblr — kx1mi">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.2 21.5c-3.8 0-5.8-2-5.8-5.5V9.8H5.8V6.6c3-.9 4.2-3.1 4.5-5.1h3.2v4.7h4.2v3.6h-4.2v5.7c0 1.5.7 2.3 2 2.3.7 0 1.5-.2 2.2-.6v3.5c-1 .5-2.1.8-3.5.8Z"/></svg>
+          <span>Tumblr</span>
+        </a>
+        <a class="social-card" href="https://t.me/kx1mi" target="_blank" rel="noopener noreferrer" aria-label="Telegram — kx1mi">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.8 3.3 18.5 20c-.2 1.2-.9 1.5-1.9.9l-5.2-3.8-2.5 2.4c-.3.3-.6.6-1.2.6l.4-5.3 9.7-8.8c.4-.4-.1-.6-.6-.2L5.2 13.4.1 11.8c-1.1-.4-1.1-1.1.2-1.6L20.2 2.5c.9-.3 1.8.2 1.6.8Z"/></svg>
+          <span>Telegram</span>
+        </a>
+        <a class="social-card" href="https://www.tiktok.com/@kx1mii?_r=1&amp;_t=ZS-9By6pHSEGzV" target="_blank" rel="noopener noreferrer" aria-label="TikTok — kx1mii">
+          <svg class="social-tiktok" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v11.2a4.2 4.2 0 1 1-3.3-4.1M14 3c.5 3.1 2.4 5 5.4 5.2"/></svg>
+          <span>TikTok</span>
+        </a>
+      </div>
+    </section>
   </main>
 
   <footer>
     <span>© 2026 kx1mi</span>
     <span data-i18n="footer">Made with care · Digital art commissions</span>
-    <a class="social" href="#" id="socialLink">SOCIALS</a>
   </footer>
+</div>
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image preview">
+  <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Close image preview">×</button>
+  <img id="lightboxImage" src="" alt="Enlarged artwork preview">
 </div>
 <div class="flashlight-hint" data-i18n="hint">A warm light, somewhere in the fog</div>
 
 <script>
   // Add your Google Forms URL between the quotation marks below.
   const GOOGLE_FORM_URL = "";
-  // Optional: replace with your portfolio/social profile URL.
-  const SOCIAL_URL = "";
 
   const translations = {
     en: {
-      status:"Commissions · Open", eyebrow:" ", title:"ART COMMISSIONS",
+      status:"Commissions · Open", eyebrow:"Independent digital artist", title:"ART COMMISSIONS",
       subtitle:"A little light in the dark.", intro:"Welcome to my commission page. Take a look around, choose the format you like, and send your request through the order form.",
       sectionEyebrow:"The price list", sectionTitle:"Commission Menu",
       headDesc:"Character portrait, focused on the head and expression.", halfDesc:"A half-body character illustration.", fullDesc:"A full-body character illustration.",
+      extrasEyebrow:"Optional add-ons", extrasTitle:"Additional Services",
+      simpleBgTitle:"Simple background", simpleBgText:"A plain or minimal background.", simpleBgPrice:"Included · $0",
+      detailedBgTitle:"Detailed background", detailedBgText:"A background with extra elements and details.",
+      complexBgTitle:"Complex background", complexBgText:"A highly detailed scene with more intricate elements.",
+      additionalCharTitle:"Additional character", additionalCharText:"For each extra character in the illustration.", additionalCharPrice:"+100% of the base price",
       starting:"USD", priceNote:"Prices are listed in USD. Final cost may vary depending on complexity and additional details.",
       termsEyebrow:"Before you order", termsTitle:"A Few Notes", paymentTitle:"Payment",
-      paymentText:"Payment details and the payment schedule will be discussed after your request is reviewed.",
+      paymentText:"Full payment is due after you approve the sketch. Payment via Lava.top only.",
       processTitle:"Process", processText:"Please include clear references and describe your idea as specifically as possible in the order form.",
       changesTitle:"Revisions", changesText:"Revision limits and what can be changed will be confirmed with you before the work begins.",
       rightsTitle:"Usage", rightsText:"Personal-use commissions only unless commercial use is agreed upon separately.",
+      socialsEyebrow:"Find me elsewhere", socialsTitle:"Socials",
       orderEyebrow:"Ready to begin?", orderTitle:"Leave a request", orderText:"Fill out the commission form and tell me what you have in mind.",
       orderButton:"Order a commission", footer:"Made with care · Digital art commissions", hint:"A warm light, somewhere in the fog",
       missingForm:"Add your Google Forms link in the GOOGLE_FORM_URL setting near the bottom of this file."
     },
     ru: {
-      status:"Коммишены · Открыты", eyebrow:" ", title:"КОММИШКИ",
-      subtitle:"Немного света во тьме.", intro:"Добро пожаловать на страницу заказа. Посмотри прайс, выбери подходящий формат и отправь заявку через форму заказа.",
+      status:"Коммишены · Открыты", eyebrow:"Независимый цифровой художник", title:"ХУДОЖЕСТВЕННЫЕ ЗАКАЗЫ",
+      subtitle:"Немного света во тьме.", intro:"Добро пожаловать на страницу моих комиссий. Посмотри прайс, выбери подходящий формат и отправь заявку через форму заказа.",
       sectionEyebrow:"Прайс-лист", sectionTitle:"Виды работ",
       headDesc:"Портрет персонажа с акцентом на голову и эмоцию.", halfDesc:"Иллюстрация персонажа по пояс.", fullDesc:"Иллюстрация персонажа в полный рост.",
+      extrasEyebrow:"Дополнительные услуги", extrasTitle:"Дополнительно к заказу",
+      simpleBgTitle:"Простой фон", simpleBgText:"Однотонный или минималистичный фон.", simpleBgPrice:"Бесплатно · $0",
+      detailedBgTitle:"Детализированный фон", detailedBgText:"Фон с дополнительными элементами и деталями.",
+      complexBgTitle:"Сложный фон", complexBgText:"Проработанная сцена с большим количеством деталей.",
+      additionalCharTitle:"Дополнительный персонаж", additionalCharText:"За каждого дополнительного персонажа на иллюстрации.", additionalCharPrice:"+100% от базовой стоимости",
       starting:"USD", priceNote:"Цены указаны в долларах США. Итоговая стоимость может меняться в зависимости от сложности и дополнительных деталей.",
       termsEyebrow:"Перед заказом", termsTitle:"Важная информация", paymentTitle:"Оплата",
-      paymentText:"Способ и сроки оплаты обсуждаются после рассмотрения заявки.",
+      paymentText:"Полная оплата после того, как вы одобрите скетч. Оплата через Lava.top или Сбербанк (СБП).",
       processTitle:"Процесс", processText:"Пожалуйста, приложи понятные референсы и как можно подробнее опиши идею в форме заказа.",
       changesTitle:"Правки", changesText:"Количество правок и то, что можно изменить, согласуем до начала работы.",
       rightsTitle:"Использование", rightsText:"Заказы предназначены для личного использования, если коммерческое использование не согласовано отдельно.",
+      socialsEyebrow:"Мои соцсети", socialsTitle:"Социальные сети",
       orderEyebrow:"Готовы начать?", orderTitle:"Оставить заявку", orderText:"Заполни форму заказа и расскажи, какую иллюстрацию ты хочешь.",
       orderButton:"Заказать арт", footer:"Создано с заботой · Художественные комиссии", hint:"Тёплый свет где-то в тумане",
       missingForm:"Добавь ссылку на Google Форму в настройку GOOGLE_FORM_URL внизу этого файла."
@@ -239,9 +333,21 @@
       e.currentTarget.rel = "noopener noreferrer";
     }
   });
-  const social = document.getElementById("socialLink");
-  if(SOCIAL_URL){social.href=SOCIAL_URL;social.target="_blank";social.rel="noopener noreferrer";}
-  else social.addEventListener("click",e=>{e.preventDefault();alert("Add your social profile URL in the SOCIAL_URL setting near the bottom of this file.");});
+  const lightbox = document.getElementById("lightbox");
+  const lightboxImage = document.getElementById("lightboxImage");
+  document.querySelectorAll(".gallery-open").forEach(button=>{
+    button.addEventListener("click",()=>{
+      const img = button.querySelector("img");
+      lightboxImage.src = img.src;
+      lightboxImage.alt = img.alt;
+      lightbox.classList.add("open");
+    });
+  });
+  function closeLightbox(){lightbox.classList.remove("open");lightboxImage.src="";}
+  document.getElementById("lightboxClose").addEventListener("click",closeLightbox);
+  lightbox.addEventListener("click",e=>{if(e.target===lightbox) closeLightbox();});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape") closeLightbox();});
+
   setLanguage("en");
 </script>
 </body>
